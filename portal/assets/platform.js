@@ -172,5 +172,7 @@
       loadClient().then(data=>{client=data?.client||null;renderDemo(tier)});
     }
   }
+  window.addEventListener("beforeprint",()=>document.body.classList.add("printing-standee"));
+  window.addEventListener("afterprint",()=>document.body.classList.remove("printing-standee"));
   document.addEventListener("DOMContentLoaded",init);
 })();
