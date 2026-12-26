@@ -25,21 +25,21 @@ A healthcare website proposal portal and demo environment for clinics, diagnosti
 
 GitHub Pages serves static files only; it does not execute the Pages Functions in this project. To use enquiry capture, personalized facility records and the studio admin console, deploy `portal/` as a Cloudflare Pages project.
 
-1. Create a Cloudflare Pages project connected to this GitHub repository. Set the production branch to `main`, build command to blank, and output directory to `portal`.
+1. Create a Cloudflare Pages project connected to this GitHub repository. Set **Root directory** to `portal`, **Production branch** to `main`, **Build command** to `exit 0` (or leave it blank), and **Build output directory** to `.`. Cloudflare Pages Git integration uses the selected root directory as the build working directory. <https://developers.cloudflare.com/pages/get-started/git-integration/>
 2. Create a D1 database named `ogs-in-house-db` in Cloudflare.
 3. Replace the placeholder `database_id` in `portal/wrangler.toml` with the database UUID.
 4. From the `portal/` directory, run `npx wrangler d1 migrations apply ogs-in-house-db --remote`.
 5. Add a production Pages environment variable named `ADMIN_API_TOKEN`. Use a long, randomly generated secret (at least 32 bytes). Do not put it in source control.
 6. Bind the D1 database to the Pages project with binding name `DB`.
-7. Deploy the Pages project. Confirm `/api/health` after creating the health route (or validate the public endpoints and Admin sign-in directly).
-8. Open `/admin/`, sign in with the configured token, and create a facility profile. Share a URL in the form `/demos/lab/?client=your-client-slug`.
+7. Deploy the Pages project. Confirm `/api/health` returns `database: connected` before enabling public enquiries.
+8. Open `/admin/`, sign in with the configured token, and create a facility profile. Share a URL in the form `/?client=your-client-slug#plans`. It opens the proposal landing page first; the tier preview links carry the client slug forward.
 
-For local development, copy `portal/.dev.vars.example` to `portal/.dev.vars`, set a local admin token, then use Wrangler Pages development with the D1 binding and migrations. Never commit `.dev.vars`.
+For local development, copy `portal/.dev.vars.example` to `portal/.dev.vars`, set a local admin token, then run `npx wrangler pages dev .` from `portal/` with the D1 binding and migrations. Never commit `.dev.vars`.
 
 ## Environment and deployment notes
 
 - `ADMIN_API_TOKEN`: required secret for protected studio endpoints.
-- `DB`: required D1 binding.
+- `DB`: required D1 binding. Configure it for both production and preview environments. Use a separate non-production database for preview deployments.
 - GitHub Pages is not a backend host. The prior GitHub Pages URL remains a static preview only; its form and admin API will not work until deployment to Cloudflare Pages (or another compatible Functions runtime).
 - Cloudflare Pages builds/deploys Functions from the `functions/` directory alongside static assets.
 - Add a custom domain to the Cloudflare Pages project after DNS verification.
