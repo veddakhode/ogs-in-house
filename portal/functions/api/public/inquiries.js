@@ -1,6 +1,7 @@
 import {json,fail,clean,now,rateLimit} from "../../_lib/http.js";
 export async function onRequestPost({request,env}){
  if(!env.DB)return fail("The enquiry service is not configured yet.",503);
+ const length=Number(request.headers.get("content-length")||0);if(length>16384)return fail("The enquiry is too large.",413);
  const body=await request.json().catch(()=>null);if(!body||typeof body!=="object")return fail("Please send a valid enquiry.");
  if(clean(body.website,200))return json({ok:true});
  if(!(await rateLimit(request,env,"inquiry",5,600)))return fail("Too many requests. Please try again later.",429);
