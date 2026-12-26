@@ -20,7 +20,8 @@
 @media print{
  body.printing-standee{background:#fff!important}
  body.printing-standee>*:not(#app){display:none!important}
- body.printing-standee #app>header,body.printing-standee #app>footer{display:none!important}\n body.printing-standee #app main.demo-container>*:not(#standee-modal){display:none!important}
+ body.printing-standee #app>header,body.printing-standee #app>footer{display:none!important}
+ body.printing-standee #app main.demo-container>*:not(#standee-modal){display:none!important}
  body.printing-standee .standee-modal{display:block!important;position:static!important;overflow:visible!important;background:#fff!important;padding:0!important;backdrop-filter:none!important}
  body.printing-standee .standee-modal-panel{width:100%!important;max-height:none!important;overflow:visible!important;padding:0!important;background:#fff!important}
  body.printing-standee .standee-modal-head,body.printing-standee .no-print{display:none!important}
@@ -28,3 +29,35 @@
  body.printing-standee .standee-card{box-shadow:none!important;outline:0!important;width:100%!important;min-height:135mm!important;padding:12mm 8mm!important}
  body.printing-standee .standee-qr{width:48mm!important;height:48mm!important}
 }
+.brand-logo{background:#0d0f0e;padding:0;overflow:hidden;border-radius:7px;border:1px solid rgba(255,255,255,.1)}
+.brand-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.demo-header .brand-logo{background:#0d0f0e}
+.founder-card{display:grid;grid-template-columns:280px 1fr;gap:42px;align-items:center;background:#fff;border:1px solid var(--rule);padding:34px}
+.founder-logo-box{background:#0d0f0e;border-radius:6px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center}
+.founder-logo-box img{width:100%;height:100%;object-fit:cover;display:block}
+.founder-copy h2{font-size:clamp(30px,3.6vw,44px);margin:12px 0 14px}
+.founder-points{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px;padding-top:20px;border-top:1px solid var(--rule)}
+.founder-points strong{display:block;font-size:12px;color:var(--pine);margin-bottom:4px}
+.founder-points span{display:block;font-size:11px;color:var(--muted);line-height:1.55}
+.exchange-section{background:#f1efe8;border-block:1px solid var(--rule)}
+.exchange-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.exchange-col{background:#fff;border:1px solid var(--rule);padding:26px}
+.exchange-deliver{border-top:3px solid var(--pine)}
+.exchange-col h3{font:24px/1.2 var(--serif);font-weight:400;margin:0 0 6px}
+.exchange-sub{font-size:11px;color:var(--muted);margin:0 0 18px}
+.exchange-col ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.exchange-col li{font-size:12px;color:#4a5851;padding-left:18px;position:relative;line-height:1.55}
+.exchange-col li:before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;background:var(--bronze);transform:rotate(45deg)}
+.exchange-deliver li:before{background:var(--pine)}
+.doc-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.doc-photo-card{background:#fff;border:1px solid var(--rule);overflow:hidden}
+.doc-photo-card img{width:100%;aspect-ratio:4/4.2;object-fit:cover;object-position:center 18%;display:block;background:#e8e6de}
+.doc-photo-body{padding:16px 18px}
+.doc-photo-body h3{font:20px/1.2 var(--serif);font-weight:400;margin:0 0 4px}
+.doc-photo-body .doc-qual{font-size:11px;font-weight:700;color:var(--pine);margin:0}
+.doc-photo-body .doc-meta{font-size:10px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.emg-strip{background:#fff;border:1px solid var(--rule);border-left:3px solid #9f3a38;padding:12px 18px;margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+.tpa-row{display:flex;flex-wrap:wrap;gap:10px}
+.tpa-chip{background:#fff;border:1px solid var(--rule);padding:7px 14px;font-size:11px;font-weight:700;color:#3c4d45}
+.preview-note-pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:#68756f;background:#efeee7;padding:5px 10px;border:1px solid var(--rule);margin-top:12px}
+@media(max-width:860px){.founder-card{grid-template-columns:1fr;gap:24px}.founder-logo-box{max-width:210px}.founder-points{grid-template-columns:1fr}.exchange-grid{grid-template-columns:1fr}}
