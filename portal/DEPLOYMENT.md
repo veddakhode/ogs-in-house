@@ -32,7 +32,7 @@ Copy the resulting database UUID into `portal/wrangler.toml`, replacing:
 database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
 ```
 
-Keep the binding name exactly `DB`. If you configure the binding in the Cloudflare dashboard instead, go to Workers & Pages → your Pages project → Settings → Bindings → Add → D1 database binding, set Variable name to `DB`, select the database, and redeploy. The checked-in Wrangler config still needs a real database UUID for local Wrangler use.
+Keep the binding name exactly `DB`. If you configure the binding in the Cloudflare dashboard instead, go to Workers & Pages → your Pages project → Settings → Bindings → Add → D1 database binding, set Variable name to `DB`, select the database, and redeploy. The checked-in Wrangler config still needs a real database UUID. `preview_database_id = "DB"` is present for local Pages D1 development; local data is stored separately by Wrangler and is not the production database.
 
 Apply the schema from the `portal/` directory:
 
