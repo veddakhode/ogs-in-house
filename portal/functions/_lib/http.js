@@ -23,3 +23,27 @@ export async function rateLimit(request,env,key,limit=5,windowSeconds=600){
 }
 export const validSlug=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)&&s.length>=3&&s.length<=60;
 export const parseJson=(text,fallback={})=>{try{return JSON.parse(text)}catch{return fallback}};
+
+export function validateContent(content) {
+ if(!content || typeof content!=="object" || Array.isArray(content)) return "Content must be a JSON object.";
+ if(JSON.stringify(content).length>30000) return "Profile content is too large.";
+ if(content.services!==undefined) {
+  if(!Array.isArray(content.services) || content.services.length>150) return "Services must be an array of up to 150 entries.";
+  for(const item of content.services) {
+   if(!item || typeof item!=="object" || Array.isArray(item)) return "Each service must be an object.";
+   const label=item.name;
+   const validLabel=typeof label==="string" ? label.trim().length>0 : label&&typeof label==="object"&&Object.values(label).some(v=>typeof v==="string"&&v.trim().length>0);
+   const price=Number(item.price);
+   if(!validLabel || !Number.isFinite(price) || price<0 || price>10000000) return "Each service needs a name and a valid non-negative price.";
+  }
+ }
+ if(content.doctors!==undefined) {
+  if(!Array.isArray(content.doctors) || content.doctors.length>40) return "Doctor profiles must be an array of up to 40 entries.";
+  for(const person of content.doctors) {
+   const name=person?.name;
+   const valid=typeof name==="string" ? name.trim().length>0 : name&&typeof name==="object"&&Object.values(name).some(v=>typeof v==="string"&&v.trim().length>0);
+   if(!valid)return "Each professional profile needs a name.";
+  }
+ }
+ return null;
+}
