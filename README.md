@@ -17,7 +17,8 @@ A healthcare website proposal portal and demo environment for clinics, diagnosti
 - Public business enquiry endpoint: `POST /api/public/inquiries`.
 - Public personalized profile lookup: `GET /api/public/clients/:slug`.
 - Protected facility profile list/create/update/archive endpoints.
-- Protected enquiry list endpoint.
+- Protected enquiry list and delete endpoints.
+- Facility profiles include address, OPD/facility hours, Maps and website links, phone, WhatsApp, multilingual service entries and professional profiles.
 - D1 persistence, input bounds, basic IP-based enquiry throttling and bearer-token admin authorization.
 - No patient record, diagnosis, prescription, report or other health-data workflow is implemented.
 
@@ -33,7 +34,7 @@ GitHub Pages serves static files only; it does not execute the Pages Functions i
 4. From the `portal/` directory, run `npx wrangler d1 migrations apply ogs-in-house-db --remote`.
 5. Add a production Pages environment variable named `ADMIN_API_TOKEN`. Use a long, randomly generated secret (at least 32 bytes). Do not put it in source control.
 6. Bind the D1 database to the Pages project with binding name `DB`.
-7. Deploy the Pages project. Confirm `/api/health` returns `database: connected` before enabling public enquiries.
+7. Deploy the Pages project. Confirm `/api/health` returns `database: connected` before enabling public enquiries. Update `portal/sitemap.xml`, the Open Graph image URL and canonical metadata to the final Cloudflare hostname/custom domain before indexing the production site.
 8. Open `/admin/`, sign in with the configured token, and create a facility profile. Share a URL in the form `/?client=your-client-slug#plans`. It opens the proposal landing page first; the tier preview links carry the client slug forward.
 
 The public [privacy notice](portal/privacy/index.html) explains the business enquiry form.
