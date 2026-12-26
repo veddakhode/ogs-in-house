@@ -16,6 +16,8 @@ export async function rateLimit(request,env,key,limit=5,windowSeconds=600){
  const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip+"|"+key)));
  const hash=[...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
  const cutoff=new Date(Date.now()-windowSeconds*1000).toISOString();
+ const cleanupCutoff=new Date(Date.now()-86400000).toISOString();
+ await env.DB.prepare("DELETE FROM rate_limits WHERE created_at<?").bind(cleanupCutoff).run();
  const row=await env.DB.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE bucket=? AND created_at>?").bind(hash,cutoff).first();
  if(Number(row?.n||0)>=limit)return false;
  await env.DB.prepare("INSERT INTO rate_limits(bucket,created_at) VALUES(?,?)").bind(hash,now()).run();
