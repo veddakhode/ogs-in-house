@@ -1,5 +1,6 @@
 import {json,fail,clean,now,requireAdmin,validateContent,safeHttpUrl} from "../../../_lib/http.js";
 export async function onRequestPut({request,env,params}) {
+ if(!env.DB)return fail("Database binding DB is not configured.",503);
  const auth=await requireAdmin(request,env);if(auth)return auth;
  const id=Number(params.id);if(!Number.isInteger(id)||id<1)return fail("Invalid client id.");
  const b=await request.json().catch(()=>null);if(!b||typeof b!=="object"||Array.isArray(b))return fail("Invalid update.");
@@ -15,6 +16,7 @@ export async function onRequestPut({request,env,params}) {
  return json({ok:true});
 }
 export async function onRequestDelete({request,env,params}) {
+ if(!env.DB)return fail("Database binding DB is not configured.",503);
  const auth=await requireAdmin(request,env);if(auth)return auth;
  const id=Number(params.id);if(!Number.isInteger(id)||id<1)return fail("Invalid client id.");
  const result=await env.DB.prepare("UPDATE clients SET status='archived',updated_at=? WHERE id=?").bind(now(),id).run();
