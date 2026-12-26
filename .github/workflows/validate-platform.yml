@@ -30,6 +30,12 @@ jobs:
           test -f portal/assets/platform.js
           test -f portal/admin/index.html
           test -f portal/migrations/0001_initial.sql
+          test -f portal/migrations/0002_facility_location_fields.sql
+          test -f portal/privacy/index.html
+          test -f portal/demos/addon/index.html
+          test -f portal/demos/clinic/index.html
+          test -f portal/demos/lab/index.html
+          test -f portal/demos/hospital/index.html
           test -f portal/functions/api/health.js
       - name: Check placeholder database ID is not mistaken for configured
         run: |
