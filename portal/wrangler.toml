@@ -1,0 +1,9 @@
+name = "ogs-in-house"
+compatibility_date = "2026-12-26"
+pages_build_output_dir = "./"
+[[d1_databases]]
+binding = "DB"
+database_name = "ogs-in-house-db"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+preview_database_id = "DB"
+migrations_dir = "migrations"

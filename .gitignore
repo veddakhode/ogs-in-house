@@ -5,3 +5,12 @@ desktop.ini
 node_modules/
 .env
 .env.*
+
+# Local secrets and environment files
+portal/.dev.vars
+portal/.dev.vars.*
+!portal/.dev.vars.example
+!.env.example
+# Wrangler local state
+portal/.wrangler/
+**/.wrangler/
