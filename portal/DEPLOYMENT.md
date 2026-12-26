@@ -83,4 +83,4 @@ All people, facilities, service names, rates, photos and timings in generic demo
 
 The site is a web design and publishing service; it does not certify legal or regulatory compliance. A facility must verify requirements applicable to its registration and location with its own qualified adviser and approve the final tariff and public content.
 
-The business enquiry workflow stores business contact details only. Do not submit patient names, reports, diagnoses, prescriptions or other health information. Review the privacy notice and configure your final retention and deletion process before production launch.
+The business enquiry workflow stores business contact details only. The admin console can permanently delete an enquiry. Do not submit patient names, reports, diagnoses, prescriptions or other health information. Review the privacy notice and configure your final retention and deletion process before production launch. Update `portal/sitemap.xml`, the Open Graph image URL and canonical metadata to the final Pages hostname/custom domain before indexing production.
