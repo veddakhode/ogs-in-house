@@ -49,3 +49,13 @@ export function validateContent(content) {
  }
  return null;
 }
+
+export function safeHttpUrl(value,max=500) {
+ const raw=clean(value,max);
+ if(!raw)return "";
+ try {
+  const parsed=new URL(raw);
+  if(!["https:","http:"].includes(parsed.protocol)||parsed.username||parsed.password)return null;
+  return parsed.toString();
+ } catch { return null; }
+}
