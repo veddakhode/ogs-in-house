@@ -39,7 +39,12 @@
     {name:{en:"ECG",mr:"ईसीजी",hi:"ईसीजी"},group:{en:"Diagnostics",mr:"निदान",hi:"जाँच"},price:300},
     {name:{en:"General ward room (per day)",mr:"जनरल वॉर्ड (प्रति दिवस)",hi:"जनरल वार्ड (प्रति दिन)"},group:{en:"Rooms",mr:"खोल्या",hi:"कमरे"},price:1800},
     {name:{en:"Private room (per day)",mr:"खासगी खोली (प्रति दिवस)",hi:"प्राइवेट कमरा (प्रति दिन)"},group:{en:"Rooms",mr:"खोल्या",hi:"कमरे"},price:3500},
-    {name:{en:"Health screening package",mr:"आरोग्य तपासणी पॅकेज",hi:"स्वास्थ्य जाँच पैकेज"},group:{en:"Packages",mr:"पॅकेज",hi:"पैकेज"},price:1499}
+    {name:{en:"Health screening package",mr:"आरोग्य तपासणी पॅकेज",hi:"स्वास्थ्य जाँच पैकेज"},group:{en:"Packages",mr:"पॅकेज",hi:"पैकेज"},price:1499},
+    {name:{en:"Diagnostic home collection",mr:"घरून नमुना संकलन",hi:"घर से नमूना संग्रह"},group:{en:"Diagnostics",mr:"निदान",hi:"जाँच"},price:150},
+    {name:{en:"ICU bed (per day)",mr:"आयसीयू बेड (प्रति दिवस)",hi:"आईसीयू बेड (प्रति दिन)"},group:{en:"Rooms",mr:"खोल्या",hi:"कमरे"},price:7500},
+    {name:{en:"Minor procedure — sample item",mr:"लहान प्रक्रिया — नमुना",hi:"छोटी प्रक्रिया — नमूना"},group:{en:"Procedures",mr:"प्रक्रिया",hi:"प्रक्रियाएँ"},price:2500},
+    {name:{en:"Operation theatre charges — sample item",mr:"ऑपरेशन थिएटर शुल्क — नमुना",hi:"ऑपरेशन थिएटर शुल्क — नमूना"},group:{en:"Procedures",mr:"प्रक्रिया",hi:"प्रक्रियाएँ"},price:8000},
+    {name:{en:"Maternity care package — sample item",mr:"मॅटर्निटी केअर पॅकेज — नमुना",hi:"मैटरनिटी केयर पैकेज — नमूना"},group:{en:"Packages",mr:"पॅकेज",hi:"पैकेज"},price:25000}
   ];
   let billing = "annual";
   let selected = new Set();
