@@ -1,10 +1,12 @@
 import {json,fail,clean,now,requireAdmin,validSlug,validateContent,safeHttpUrl} from "../../_lib/http.js";
 export async function onRequestGet({request,env}) {
+ if(!env.DB)return fail("Database binding DB is not configured.",503);
  const auth=await requireAdmin(request,env);if(auth)return auth;
  const result=await env.DB.prepare("SELECT id,name,slug,facility_type,plan_tier,area,address,maps_url,hours,phone,whatsapp,website_url,content_json,status,created_at,updated_at FROM clients ORDER BY created_at DESC LIMIT 250").all();
  return json({clients:result.results||[]});
 }
 export async function onRequestPost({request,env}) {
+ if(!env.DB)return fail("Database binding DB is not configured.",503);
  const auth=await requireAdmin(request,env);if(auth)return auth;
  const b=await request.json().catch(()=>null);
  if(!b||typeof b!=="object"||Array.isArray(b))return fail("Invalid profile payload.");
