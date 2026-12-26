@@ -26,8 +26,8 @@ function editClient(id){
  $("#client-status").textContent="Editing "+c.name+" · Slug is fixed for existing shared links.";
  f.elements.slug.disabled=true;
 }
-$("#login-form").addEventListener("submit",async e=>{e.preventDefault();token=new FormData(e.target).get("token");try{await refresh();$("#login-panel").hidden=true;$("#admin-app").hidden=false;sessionStorage.setItem("ogs-admin-token",token);status("Signed in.")}catch(err){token="";status(err.message)}});
-const stored=sessionStorage.getItem("ogs-admin-token");if(stored){token=stored;refresh().then(()=>{$("#login-panel").hidden=true;$("#admin-app").hidden=false}).catch(()=>{sessionStorage.removeItem("ogs-admin-token");token=""})}
-$("#logout").onclick=()=>{token="";sessionStorage.removeItem("ogs-admin-token");$("#admin-app").hidden=true;$("#login-panel").hidden=false};
+$("#login-form").addEventListener("submit",async e=>{e.preventDefault();token=new FormData(e.target).get("token");try{await refresh();$("#login-panel").hidden=true;$("#admin-app").hidden=false;status("Signed in.")}catch(err){token="";status(err.message)}});
+
+$("#logout").onclick=()=>{token="";$("#admin-app").hidden=true;$("#login-panel").hidden=false};
 $("#client-form").addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));let content={tagline:f.tagline};try{content.services=f.services?JSON.parse(f.services):[];content.doctors=f.doctors?JSON.parse(f.doctors):[]}catch{$("#client-status").textContent="Services and doctor data must be valid JSON.";return}const payload={name:f.name,slug:f.slug,facilityType:f.facilityType,planTier:f.planTier,area:f.area,phone:f.phone,whatsapp:f.whatsapp,websiteUrl:f.websiteUrl,content};try{const result=editingId?await request("/api/admin/clients/"+editingId,{method:"PUT",body:JSON.stringify(payload)}):await request("/api/admin/clients",{method:"POST",body:JSON.stringify(payload)});$("#client-status").textContent=(editingId?"Updated: ":"Created: ")+(result.client?.slug||f.slug);editingId=null;e.target.reset();f.elements.slug.disabled=false;f.querySelector("button[type=submit]").textContent="Save facility profile";await refresh()}catch(err){$("#client-status").textContent=err.message}});
 })();
