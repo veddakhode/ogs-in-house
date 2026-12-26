@@ -20,7 +20,7 @@
 @media print{
  body.printing-standee{background:#fff!important}
  body.printing-standee>*:not(#app){display:none!important}
- body.printing-standee #app>*:not(#standee-modal){display:none!important}
+ body.printing-standee #app>header,body.printing-standee #app>footer{display:none!important}\n body.printing-standee #app main.demo-container>*:not(#standee-modal){display:none!important}
  body.printing-standee .standee-modal{display:block!important;position:static!important;overflow:visible!important;background:#fff!important;padding:0!important;backdrop-filter:none!important}
  body.printing-standee .standee-modal-panel{width:100%!important;max-height:none!important;overflow:visible!important;padding:0!important;background:#fff!important}
  body.printing-standee .standee-modal-head,body.printing-standee .no-print{display:none!important}
