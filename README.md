@@ -23,6 +23,8 @@ A healthcare website proposal portal and demo environment for clinics, diagnosti
 
 ## Deploy the backend (Cloudflare Pages + D1)
 
+See the detailed [Cloudflare deployment guide](portal/DEPLOYMENT.md).
+
 GitHub Pages serves static files only; it does not execute the Pages Functions in this project. To use enquiry capture, personalized facility records and the studio admin console, deploy `portal/` as a Cloudflare Pages project.
 
 1. Create a Cloudflare Pages project connected to this GitHub repository. Set **Root directory** to `portal`, **Production branch** to `main`, **Build command** to `exit 0` (or leave it blank), and **Build output directory** to `.`. Cloudflare Pages Git integration uses the selected root directory as the build working directory. <https://developers.cloudflare.com/pages/get-started/git-integration/>
@@ -33,6 +35,8 @@ GitHub Pages serves static files only; it does not execute the Pages Functions i
 6. Bind the D1 database to the Pages project with binding name `DB`.
 7. Deploy the Pages project. Confirm `/api/health` returns `database: connected` before enabling public enquiries.
 8. Open `/admin/`, sign in with the configured token, and create a facility profile. Share a URL in the form `/?client=your-client-slug#plans`. It opens the proposal landing page first; the tier preview links carry the client slug forward.
+
+The public [privacy notice](portal/privacy/index.html) explains the business enquiry form.
 
 For local development, copy `portal/.dev.vars.example` to `portal/.dev.vars`, set a local admin token, then run `npx wrangler pages dev .` from `portal/` with the D1 binding and migrations. Never commit `.dev.vars`.
 
