@@ -1,13 +1,33 @@
 (() => {
 "use strict";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let token="";
+let token="",editingId=null;
 async function request(path,options={}){const r=await fetch(path,{...options,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token,...(options.headers||{})}});const d=await r.json().catch(()=>({error:"Bad response"}));if(!r.ok)throw Error(d.error||"Request failed");return d}
 function status(msg){$("#admin-status").textContent=msg}
 function table(rows,headers){return "<div class='table-scroll'><table class='admin-list'><thead><tr>"+headers.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+rows+"</tbody></table></div>"}
-async function refresh(){const [clients,inquiries]=await Promise.all([request("/api/admin/clients"),request("/api/admin/inquiries")]);$("#client-list").innerHTML=table(clients.clients.map(c=>"<tr><td>"+esc(c.name)+"</td><td>"+esc(c.facility_type)+"</td><td>"+esc(c.slug)+"</td><td><a href='../demos/"+esc(c.plan_tier)+"/?client="+encodeURIComponent(c.slug)+"' target='_blank' rel='noopener'>Preview ↗</a></td><td><button data-copy='"+esc(c.slug)+"'>Copy link</button></td></tr>").join(""),["Facility","Type","Client slug","Preview","Share"]);$("#inquiry-list").innerHTML=table(inquiries.inquiries.map(i=>"<tr><td>"+esc(i.created_at)+"</td><td>"+esc(i.clinic_name)+"</td><td>"+esc(i.contact_name)+"</td><td>"+esc(i.phone)+"</td><td>"+esc(i.facility_type)+"</td><td>"+esc(i.message||"")+"</td></tr>").join(""),["Received","Facility","Contact","Phone","Type","Message"]);document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const url=location.origin+"/demos/"+b.closest("tr").children[1].textContent+"/?client="+encodeURIComponent(b.dataset.copy);navigator.clipboard?.writeText(url);b.textContent="Copied"})}
+let currentClients=[];
+async function refresh(){
+ const [clients,inquiries]=await Promise.all([request("/api/admin/clients"),request("/api/admin/inquiries")]);
+ currentClients=clients.clients.filter(c=>c.status==="active");
+ $("#client-list").innerHTML=table(currentClients.map(c=>"<tr><td>"+esc(c.name)+"</td><td>"+esc(c.facility_type)+"</td><td>"+esc(c.plan_tier)+"</td><td>"+esc(c.slug)+"</td><td><a href='../demos/"+esc(c.plan_tier)+"/?client="+encodeURIComponent(c.slug)+"' target='_blank' rel='noopener'>Preview ↗</a></td><td><button data-edit='"+c.id+"'>Edit</button> <button data-copy='"+esc(c.slug)+"' data-plan='"+esc(c.plan_tier)+"'>Copy link</button> <button data-archive='"+c.id+"'>Archive</button></td></tr>").join(""),["Facility","Type","Plan","Slug","Preview","Actions"]));
+ $("#inquiry-list").innerHTML=table(inquiries.inquiries.map(i=>"<tr><td>"+esc(i.created_at)+"</td><td>"+esc(i.clinic_name)+"</td><td>"+esc(i.contact_name)+"</td><td>"+esc(i.phone)+"</td><td>"+esc(i.facility_type)+"</td><td>"+esc(i.message||"")+"</td></tr>").join(""),["Received","Facility","Contact","Phone","Type","Message"]);
+ document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const url=new URL("../demos/"+b.dataset.plan+"/?client="+encodeURIComponent(b.dataset.copy),location.href).href;navigator.clipboard?.writeText(url).then(()=>b.textContent="Copied").catch(()=>{prompt("Copy personalized link",url)})});
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editClient(Number(b.dataset.edit)));
+ document.querySelectorAll("[data-archive]").forEach(b=>b.onclick=async()=>{if(!confirm("Archive this facility profile? Its personalized public link will stop working."))return;try{await request("/api/admin/clients/"+b.dataset.archive,{method:"DELETE"});await refresh()}catch(e){$("#client-status").textContent=e.message}});
+}
+function editClient(id){
+ const c=currentClients.find(x=>x.id===id);if(!c)return;editingId=id;
+ const f=$("#client-form");for(const [name,value] of Object.entries({name:c.name,slug:c.slug,facilityType:c.facility_type,planTier:c.plan_tier,area:c.area,phone:c.phone,whatsapp:c.whatsapp,websiteUrl:c.website_url}))if(f.elements[name])f.elements[name].value=value||"";
+ let content={};try{content=JSON.parse(c.content_json||"{}")}catch{}
+ f.elements.tagline.value=content.tagline||"";
+ f.elements.services.value=JSON.stringify(content.services||[],null,2);
+ f.elements.doctors.value=JSON.stringify(content.doctors||[],null,2);
+ f.querySelector("button[type=submit]").textContent="Update facility profile";
+ $("#client-status").textContent="Editing "+c.name+" · Slug is fixed for existing shared links.";
+ f.elements.slug.disabled=true;
+}
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();token=new FormData(e.target).get("token");try{await refresh();$("#login-panel").hidden=true;$("#admin-app").hidden=false;sessionStorage.setItem("ogs-admin-token",token);status("Signed in.")}catch(err){token="";status(err.message)}});
 const stored=sessionStorage.getItem("ogs-admin-token");if(stored){token=stored;refresh().then(()=>{$("#login-panel").hidden=true;$("#admin-app").hidden=false}).catch(()=>{sessionStorage.removeItem("ogs-admin-token");token=""})}
 $("#logout").onclick=()=>{token="";sessionStorage.removeItem("ogs-admin-token");$("#admin-app").hidden=true;$("#login-panel").hidden=false};
-$("#client-form").addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));let content={tagline:f.tagline};try{content.services=f.services?JSON.parse(f.services):[];content.doctors=f.doctors?JSON.parse(f.doctors):[]}catch{ $("#client-status").textContent="Services and doctor data must be valid JSON.";return}const payload={name:f.name,slug:f.slug,facilityType:f.facilityType,planTier:f.planTier,area:f.area,phone:f.phone,whatsapp:f.whatsapp,websiteUrl:f.websiteUrl,content};try{const result=await request("/api/admin/clients",{method:"POST",body:JSON.stringify(payload)});$("#client-status").textContent="Saved: "+result.client.slug;e.target.reset();await refresh()}catch(err){$("#client-status").textContent=err.message}});
+$("#client-form").addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));let content={tagline:f.tagline};try{content.services=f.services?JSON.parse(f.services):[];content.doctors=f.doctors?JSON.parse(f.doctors):[]}catch{$("#client-status").textContent="Services and doctor data must be valid JSON.";return}const payload={name:f.name,slug:f.slug,facilityType:f.facilityType,planTier:f.planTier,area:f.area,phone:f.phone,whatsapp:f.whatsapp,websiteUrl:f.websiteUrl,content};try{const result=editingId?await request("/api/admin/clients/"+editingId,{method:"PUT",body:JSON.stringify(payload)}):await request("/api/admin/clients",{method:"POST",body:JSON.stringify(payload)});$("#client-status").textContent=(editingId?"Updated: ":"Created: ")+(result.client?.slug||f.slug);editingId=null;e.target.reset();f.elements.slug.disabled=false;f.querySelector("button[type=submit]").textContent="Save facility profile";await refresh()}catch(err){$("#client-status").textContent=err.message}});
 })();
