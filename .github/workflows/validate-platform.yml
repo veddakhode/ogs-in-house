@@ -23,6 +23,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           find portal/assets portal/functions -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Run backend and helper tests
+        run: npm test --prefix portal
       - name: Check required application files
         run: |
           test -f portal/index.html
