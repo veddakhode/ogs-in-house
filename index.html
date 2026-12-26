@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google AI Pro — Credit-to-Revenue Control Center</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #181f2e;
+      --border: #263147;
+      --text: #eef2ff;
+      --muted: #93a4c3;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #16233d 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; max-width: 680px; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); background: #1e2940; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: #2563eb; }
+    button.danger { color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    button.danger:hover { background: rgba(239,68,68,0.12); }
+
+    /* KPI row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 28px; font-weight: 750; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .kpi-bar {
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .kpi-bar > div { height: 100%; background: var(--accent-2); transition: width 0.25s ease; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Pool Cards */
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .card-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+      background: rgba(139, 92, 246, 0.16);
+      color: #c4b5fd;
+    }
+    .offer-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .offer-box strong { color: #6ee7b7; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meter-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .meter {
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter > div {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s ease;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="number"], input[type="text"], select {
+      background: #0d121c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    input[type="number"] { width: 92px; }
+    .controls input[type="range"] { flex: 1; accent-color: var(--accent); min-width: 110px; }
+    .mini-note { font-size: 12px; color: var(--muted); }
+
+    /* Weekly SOP */
+    .sop-list { display: flex; flex-direction: column; gap: 10px; }
+    .sop-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+    .sop-item.done { opacity: 0.6; }
+    .sop-item.done .sop-title { text-decoration: line-through; }
+    .sop-item input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent-2); }
+    .sop-day {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #93c5fd;
+      min-width: 58px;
+    }
+    .sop-title { font-weight: 650; font-size: 14px; }
+    .sop-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* Revenue Log */
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .form-row { grid-template-columns: 1fr 1fr; }
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    .amt { font-weight: 700; color: #6ee7b7; }
+    .empty { color: var(--muted); text-align: center; padding: 28px; }
+
+    /* Pipeline Grid */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .pipe-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .pipe-step h3 { font-size: 15px; margin-bottom: 6px; color: #93c5fd; }
+    .pipe-step p, .pipe-step li { font-size: 13px; color: var(--muted); }
+    .pipe-step ol { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .callout {
+      margin-top: 18px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #d1fae5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">Google AI Pro (Jio Bundle) • Credit-to-Cash OS</span>
+        <h1>AI Credit-to-Revenue Control Center</h1>
+        <p class="subtitle">
+          Track every monthly credit pool across your Google account, burn them on high-leverage deliverables every week before they expire, and measure actual ₹ earned. Saved automatically in your browser.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="exportBtn">Export JSON</button>
+        <button id="resetMonthBtn">New Month Reset</button>
+        <button class="danger" id="wipeBtn">Reset All</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Avg. Credit Utilization</div>
+        <div class="kpi-value" id="kpiUtil">0%</div>
+        <div class="kpi-sub">Target: 85–100% before reset</div>
+        <div class="kpi-bar"><div id="kpiUtilBar" style="width:0%"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Weekly SOP Progress</div>
+        <div class="kpi-value" id="kpiSop">0 / 7</div>
+        <div class="kpi-sub">Consistent weekly burn cadence</div>
+        <div class="kpi-bar"><div id="kpiSopBar" style="width:0%; background:#3b82f6"></div></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Revenue Logged</div>
+        <div class="kpi-value" id="kpiRev" style="color:#6ee7b7">₹0</div>
+        <div class="kpi-sub" id="kpiRevSub">0 shipped assets</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Estimated Plan ROI</div>
+        <div class="kpi-value" id="kpiRoi">0x</div>
+        <div class="kpi-sub">vs ₹1,950/mo value (₹0 on Jio)</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="pools">1. Credit Pools & Offers</button>
+      <button class="tab" data-tab="sop">2. Weekly Harvest SOP</button>
+      <button class="tab" data-tab="pipelines">3. 4 Cash Pipelines</button>
+      <button class="tab" data-tab="revenue">4. Revenue Log</button>
+    </nav>
+
+    <!-- Panel 1: Credit Pools -->
+    <section id="tab-pools" class="panel active">
+      <div class="pool-grid" id="poolGrid"></div>
+    </section>
+
+    <!-- Panel 2: Weekly SOP -->
+    <section id="tab-sop" class="panel">
+      <div class="sop-list" id="sopList"></div>
+      <div class="callout">
+        <strong>Anti-Waste Rule:</strong> Schedule a 2-hour block every Sunday night. If Flow credits or Deep Research quotas are below 70% used on the 25th of the month, batch-generate evergreen stock B-roll, LinkedIn carousels, and research PDFs to list on Gumroad/Topmate or use for next month's client pitches.
+      </div>
+    </section>
+
+    <!-- Panel 3: 3 Cash Pipelines -->
+    <section id="tab-pipelines" class="panel">
+      <div class="pipeline">
+        <div class="pipe-step">
+          <h3>Pipeline A: Local Business Ad & Reel Factory</h3>
+          <p><strong>Tools:</strong> Gemini Deep Research → Whisk / Nano Banana → Google Flow (Veo) → Vids/Docs</p>
+          <ol>
+            <li>Use <strong>Deep Research</strong> to find 20 local gyms, clinics, cafes, or real estate brokers with weak reels.</li>
+            <li>Generate 3 visual concept frames per prospect in <strong>Whisk</strong>.</li>
+            <li>Turn the best frame into a 5–8 sec cinematic hook clip in <strong>Google Flow</strong> (use ~50–100 credits).</li>
+            <li>Send a 3-clip sample pack via Gmail/WhatsApp with a pitch: <strong>₹8,000–₹25,000/month</strong> for 8–12 AI reels.</li>
+          </ol>
+        </div>
+        <div class="pipe-step">
+          <h3>Pipeline B: Research-to-Digital-Product Engine</h3>
+          <p><strong>Tools:</strong> Gemini Deep Research → NotebookLM → Google Docs / Drive</p>
+          <ol>
+            <li>Pick one hungry niche (e.g., exam prep, SaaS sales playbooks, Indian tax/freelance checklists, AI workflows).</li>
+            <li>Run <strong>Deep Research</strong> to gather verified frameworks, stats, and steps.</li>
+            <li>Feed sources into <strong>NotebookLM</strong> to create structured study guides + an <strong>Audio Overview</strong> podcast episode.</li>
+            <li>Package the PDF + Audio Overview in Google Drive and sell on Gumroad/Topmate/Razorpay for <strong>₹299–₹999</strong>.</li>
+          </ol>
+        </div>
+        <div class="pipe-step">
+          <h3>Pipeline C: Rapid Client Web & Automation Builds</h3>
+          <p><strong>Tools:</strong> Google Antigravity + Gemini Code Assist/CLI + Workspace</p>
+          <ol>
+            <li>Offer fast 48-hour landing pages, lead-capture dashboards, or spreadsheet/workflow automations to small businesses.</li>
+            <li>Use <strong>Antigravity & Gemini Code Assist</strong> to build, test, and refine the deliverable in hours instead of weeks.</li>
+            <li>Deliver client docs, SOPs, and handover videos via <strong>Google One Drive & Vids</strong>.</li>
+            <li>Charge <strong>₹10,000–₹40,000 per build</strong> plus an optional ₹3,000/mo maintenance retainer.</li>
+          </ol>
+        </div>
+        <div class="pipe-step">
+          <h3>Pipeline D: Flow Avatar Media Engine (YouTube &amp; Instagram)</h3>
+          <p><strong>Tools:</strong> Gemini Deep Research → NotebookLM → Google Flow (Your Avatar) → Whisk (Thumbnails)</p>
+          <ol>
+            <li>Use <strong>Deep Research</strong> to pull 7 trending hooks/questions in your niche each week.</li>
+            <li>Write 30–60 sec punchy scripts in <strong>Gemini / NotebookLM</strong> (hook in first 2 sec + clear takeaway + CTA).</li>
+            <li>Generate talking-head clips using <strong>your saved Avatar in Google Flow</strong> (batch 1 week of Shorts/Reels in one sitting).</li>
+            <li>Pair with <strong>Whisk / Nano Banana</strong> thumbnails and cross-post the exact same vertical 9:16 video to <strong>YouTube Shorts &amp; Instagram Reels</strong>.</li>
+            <li><strong>Monetize 3 ways:</strong> affiliate links in bio/description, digital products (Pipeline B), and inbound client DMs (Pipelines A &amp; C) while building toward AdSense/brand deals.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Best First Move:</strong> Run <strong>Pipeline D (your Flow Avatar)</strong> as your daily traffic engine alongside <strong>one</strong> cash offer — <strong>Pipeline A</strong> (fast local client cash), <strong>Pipeline B</strong> (digital products in your link-in-bio), or <strong>Pipeline C</strong> (48-hr builds).
+      </div>
+    </section>
+
+    <!-- Panel 4: Revenue Log -->
+    <section id="tab-revenue" class="panel">
+      <form class="form-row" id="revForm">
+        <input type="text" id="revAsset" placeholder="Deliverable (e.g. Dental clinic 8-reel pack)" required />
+        <select id="revPool">
+          <option value="Flow Avatar (YT/IG)">Flow Avatar (YT/IG)</option>
+          <option value="Flow + Whisk">Flow + Whisk</option>
+          <option value="Gemini + NotebookLM">Gemini + NotebookLM</option>
+          <option value="Antigravity + Code">Antigravity + Code</option>
+          <option value="Workspace + Vids">Workspace + Vids</option>
+        </select>
+        <input type="number" id="revAmount" placeholder="₹ Earned" min="0" step="100" required />
+        <input type="text" id="revDate" placeholder="Date" />
+        <button type="submit" class="primary">+ Add Revenue</button>
+      </form>
+      <table>
+        <thead>
+          <tr>
+            <th>Deliverable</th>
+            <th>Credit Pool Used</th>
+            <th>Date</th>
+            <th>Revenue (₹)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="revBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "google_ai_credit_revenue_os_v1";
+
+    const DEFAULT_POOLS = [
+      {
+        id: "flow",
+        name: "Google Flow (Veo Video)",
+        tag: "Creative Credits",
+        unit: "credits",
+        quota: 1000,
+        used: 0,
+        offer: "Your Flow Avatar YT Shorts/IG Reels + client AI ad reels & B-roll — ₹8,000–₹25,000/mo retainer + creator revenue",
+        tip: "Split monthly credits: e.g., 50% for your Flow Avatar content (YT/IG) + 50% for client ad samples/deliverables."
+      },
+      {
+        id: "whisk",
+        name: "Whisk / Nano Banana Images",
+        tag: "Visual Gen",
+        unit: "assets",
+        quota: 100,
+        used: 0,
+        offer: "Ad creatives, YouTube thumbnails & Instagram carousels — ₹500–₹2,000 per pack",
+        tip: "Batch-produce consistent brand mockups and thumbnail templates."
+      },
+      {
+        id: "gemini",
+        name: "Gemini Pro + Deep Research",
+        tag: "Strategy & Leads",
+        unit: "reports",
+        quota: 30,
+        used: 0,
+        offer: "Competitor audits, lead lists & market briefs — ₹2,500–₹10,000 per report",
+        tip: "One Deep Research report can power 10 personalized cold outreach pitches."
+      },
+      {
+        id: "notebook",
+        name: "NotebookLM / Gemini Notebook",
+        tag: "Knowledge Product",
+        unit: "bundles",
+        quota: 20,
+        used: 0,
+        offer: "Audio Overviews + study guides + niche playbooks — ₹299–₹999 digital product",
+        tip: "Turn long PDFs/transcripts into sellable podcast-style audio summaries."
+      },
+      {
+        id: "antigravity",
+        name: "Antigravity + Code Assist / CLI",
+        tag: "Builder Quotas",
+        unit: "builds",
+        quota: 10,
+        used: 0,
+        offer: "48-hr landing pages, micro-tools & automations — ₹10,000–₹40,000 per project",
+        tip: "Convert repeated client requests into reusable templates."
+      },
+      {
+        id: "workspace",
+        name: "Workspace AI (Docs, Gmail, Vids)",
+        tag: "Delivery & Sales",
+        unit: "campaigns",
+        quota: 15,
+        used: 0,
+        offer: "Outreach sequences, pitch decks & client handover videos — multiplies close rate",
+        tip: "Use Gmail AI to send follow-ups and Vids for clean client demo walkthroughs."
+      },
+      {
+        id: "storage",
+        name: "Google One Storage (2–5 TB)",
+        tag: "Asset Vault",
+        unit: "GB delivered",
+        quota: 100,
+        used: 0,
+        offer: "Client media vaults, downloadable digital product libraries & raw footage packs",
+        tip: "Sell recurring asset-library access without paying extra hosting fees."
+      }
+    ];
+
+    const DEFAULT_SOP = [
+      { id: "mon", day: "Mon", title: "Lead & Niche Research (Gemini Deep Research)", desc: "Generate 15–20 qualified local business leads or validate 1 digital product topic.", done: false },
+      { id: "tue", day: "Tue", title: "Visual Batch (Whisk / Nano Banana)", desc: "Create thumbnail concepts, product mockups, or 3 sample frames for top 5 leads.", done: false },
+      { id: "wed", day: "Wed", title: "Flow Avatar & Video Batch (YT / IG + Clients)", desc: "Spend ~200–250 Flow credits: render your avatar Shorts/Reels batch + sample client ad hooks.", done: false },
+      { id: "thu", day: "Thu", title: "Build & Package (Antigravity / NotebookLM)", desc: "Ship 1 landing page demo, automation script, or NotebookLM Audio + PDF guide.", done: false },
+      { id: "fri", day: "Fri", title: "Outreach & Sales (Gmail + Vids)", desc: "Send personalized pitches with your live samples attached. Log every reply.", done: false },
+      { id: "sat", day: "Sat", title: "Client Delivery & Product Upload (Drive)", desc: "Package finished assets cleanly in Google Drive folders for instant delivery.", done: false },
+      { id: "sun", day: "Sun", title: "Credit Audit & Anti-Waste Burn", desc: "Update sliders above. If any pool is under target, batch-create evergreen stock assets.", done: false }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        pools: JSON.parse(JSON.stringify(DEFAULT_POOLS)),
+        sop: JSON.parse(JSON.stringify(DEFAULT_SOP)),
+        revenue: []
+      };
+    }
+
+    let state = loadState();
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderKpis() {
+      const ratios = state.pools.map(p => p.quota > 0 ? Math.min(1, p.used / p.quota) : 0);
+      const avgPct = Math.round((ratios.reduce((a, b) => a + b, 0) / ratios.length) * 100);
+      document.getElementById("kpiUtil").textContent = avgPct + "%";
+      document.getElementById("kpiUtilBar").style.width = avgPct + "%";
+
+      const doneCount = state.sop.filter(s => s.done).length;
+      document.getElementById("kpiSop").textContent = `${doneCount} / ${state.sop.length}`;
+      document.getElementById("kpiSopBar").style.width = Math.round((doneCount / state.sop.length) * 100) + "%";
+
+      const totalRev = state.revenue.reduce((sum, r) => sum + Number(r.amount || 0), 0);
+      document.getElementById("kpiRev").textContent = "₹" + totalRev.toLocaleString("en-IN");
+      document.getElementById("kpiRevSub").textContent = `${state.revenue.length} shipped asset${state.revenue.length === 1 ? "" : "s"}`;
+
+      const roi = totalRev > 0 ? (totalRev / 1950).toFixed(1) : "0";
+      document.getElementById("kpiRoi").textContent = roi + "x";
+    }
+
+    function renderPools() {
+      const grid = document.getElementById("poolGrid");
+      grid.innerHTML = "";
+      state.pools.forEach((p, idx) => {
+        const pct = p.quota > 0 ? Math.min(100, Math.round((p.used / p.quota) * 100)) : 0;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-head">
+            <div>
+              <div class="card-title">${p.name}</div>
+            </div>
+            <span class="card-tag">${p.tag}</span>
+          </div>
+          <div class="offer-box"><strong>Monetization:</strong> ${p.offer}</div>
+          <div class="meter-wrap">
+            <div class="meta-row">
+              <span>${p.used} / ${p.quota} ${p.unit} used</span>
+              <span><strong>${pct}%</strong> (${Math.max(0, p.quota - p.used)} left)</span>
+            </div>
+            <div class="meter"><div style="width:${pct}%"></div></div>
+          </div>
+          <div class="controls">
+            <input type="range" min="0" max="${p.quota}" value="${Math.min(p.used, p.quota)}" data-idx="${idx}" data-type="range" />
+            <input type="number" min="0" max="100000" value="${p.used}" data-idx="${idx}" data-type="used" title="Used" />
+            <span class="mini-note">/</span>
+            <input type="number" min="1" max="100000" value="${p.quota}" data-idx="${idx}" data-type="quota" title="Monthly quota" />
+          </div>
+          <div class="mini-note">${p.tip}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("input", e => {
+          const i = Number(e.target.dataset.idx);
+          const type = e.target.dataset.type;
+          const val = Math.max(0, Number(e.target.value) || 0);
+          if (type === "range" || type === "used") state.pools[i].used = val;
+          if (type === "quota") state.pools[i].quota = Math.max(1, val);
+          save();
+          renderPools();
+          renderKpis();
+        });
+      });
+    }
+
+    function renderSop() {
+      const list = document.getElementById("sopList");
+      list.innerHTML = "";
+      state.sop.forEach((s, idx) => {
+        const label = document.createElement("label");
+        label.className = "sop-item" + (s.done ? " done" : "");
+        label.innerHTML = `
+          <input type="checkbox" ${s.done ? "checked" : ""} data-idx="${idx}" />
+          <span class="sop-day">${s.day}</span>
+          <div>
+            <div class="sop-title">${s.title}</div>
+            <div class="sop-desc">${s.desc}</div>
+          </div>
+        `;
+        list.appendChild(label);
+      });
+      list.querySelectorAll("input[type='checkbox']").forEach(cb => {
+        cb.addEventListener("change", e => {
+          state.sop[Number(e.target.dataset.idx)].done = e.target.checked;
+          save();
+          renderSop();
+          renderKpis();
+        });
+      });
+    }
+
+    function renderRevenue() {
+      const body = document.getElementById("revBody");
+      if (!state.revenue.length) {
+        body.innerHTML = `<tr><td colspan="5" class="empty">No revenue logged yet. Ship your first sample or product and log it above.</td></tr>`;
+        return;
+      }
+      body.innerHTML = "";
+      state.revenue.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.asset}</td>
+          <td>${r.pool}</td>
+          <td>${r.date}</td>
+          <td class="amt">₹${Number(r.amount).toLocaleString("en-IN")}</td>
+          <td><button class="danger" data-del="${idx}" style="padding:4px 8px;font-size:11px">Delete</button></td>
+        `;
+        body.appendChild(tr);
+      });
+      body.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          state.revenue.splice(Number(e.target.dataset.del), 1);
+          save();
+          renderRevenue();
+          renderKpis();
+        });
+      });
+    }
+
+    document.getElementById("revDate").value = new Date().toISOString().slice(0, 10);
+
+    document.getElementById("revForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const asset = document.getElementById("revAsset").value.trim();
+      const pool = document.getElementById("revPool").value;
+      const amount = Number(document.getElementById("revAmount").value) || 0;
+      const date = document.getElementById("revDate").value.trim() || new Date().toISOString().slice(0, 10);
+      if (!asset) return;
+      state.revenue.unshift({ asset, pool, amount, date });
+      save();
+      document.getElementById("revAsset").value = "";
+      document.getElementById("revAmount").value = "";
+      renderRevenue();
+      renderKpis();
+    });
+
+    document.getElementById("resetMonthBtn").addEventListener("click", () => {
+      if (!confirm("Reset monthly credit usage and weekly SOP checkboxes? Revenue history will be kept.")) return;
+      state.pools.forEach(p => p.used = 0);
+      state.sop.forEach(s => s.done = false);
+      save();
+      renderPools();
+      renderSop();
+      renderKpis();
+    });
+
+    document.getElementById("wipeBtn").addEventListener("click", () => {
+      if (!confirm("Reset all data including revenue logs?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderPools();
+      renderSop();
+      renderRevenue();
+      renderKpis();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "google-ai-credit-revenue-backup.json";
+      a.click();
+    });
+
+    renderPools();
+    renderSop();
+    renderRevenue();
+    renderKpis();
+  </script>
+</body>
+</html>
